@@ -68,28 +68,27 @@ def check_entry(text):
     return text
 
 
-def output_directory():
-    """Where entry.txt belongs for this run.
+def write_entry(text):
+    """Write the line, with no trailing newline, to entry.txt.
 
-    The grader sets MAKEFUN_OUTPUT_DIR. When running locally
-    without it, fall back to the current directory so the
-    result is easy to inspect by hand.
+    The destination is built straight from MAKEFUN_OUTPUT_DIR,
+    the one directory the grading environment hands this
+    program, so the file always lands where the judge reads.
     """
-    return os.environ.get("MAKEFUN_OUTPUT_DIR") or os.getcwd()
-
-
-def write_entry(text, directory):
-    """Write the line, with no trailing newline, to entry.txt."""
-    os.makedirs(directory, exist_ok=True)
-    path = os.path.join(directory, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as handle:
+    os.makedirs(os.environ["MAKEFUN_OUTPUT_DIR"], exist_ok=True)
+    with open(
+        os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.txt"),
+        "w",
+        encoding="utf-8",
+        newline="",
+    ) as handle:
         handle.write(text)
-    return path
+    return os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.txt")
 
 
 def main():
     text = check_entry(ENTRY_TEXT)
-    path = write_entry(text, output_directory())
+    path = write_entry(text)
     print(f"wrote {len(text)} characters to {path}")
     return 0
 
